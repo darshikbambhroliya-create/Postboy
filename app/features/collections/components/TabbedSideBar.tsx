@@ -65,7 +65,7 @@ const TabbedSideBar = ({ currentWorkspace }: Props) => {
                 <Archive className="size-4 shrink-0 text-indigo-400" />
 
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="max-w-[120px] truncate text-xs text-slate-400">
+                  <span className="max-w-30 truncate text-xs text-slate-400">
                     {currentWorkspace.name}
                   </span>
 
@@ -230,10 +230,10 @@ const TabbedSideBar = ({ currentWorkspace }: Props) => {
                     : "text-slate-600 hover:bg-slate-800/70 hover:text-slate-300"
                 }`}>
                 {active && (
-                  <span className="absolute -left-[9px] h-5 w-[2px] rounded-r-full bg-indigo-400" />
+                  <span className="absolute -left-2.25 h-5 w-0.5 rounded-r-full bg-indigo-400" />
                 )}
 
-                <Icon className="size-[17px] transition-transform group-hover:scale-110" />
+                <Icon className="size-4.25 transition-transform group-hover:scale-110" />
               </button>
             );
           })}
@@ -243,7 +243,7 @@ const TabbedSideBar = ({ currentWorkspace }: Props) => {
           <button
             title="Help"
             className="flex size-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-800/70 hover:text-slate-300">
-            <HelpCircle className="size-[17px]" />
+            <HelpCircle className="size-4.25" />
           </button>
         </div>
       </aside>

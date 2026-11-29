@@ -124,6 +124,29 @@ model Collection {
   name String @unique
   workspaceId String
   workspace Workspace @relation(fields: [workspaceId],references: [id],onDelete: Cascade)
+  requests  Requests[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @default(now()) @updatedAt
+}
+
+enum REST_METHODS{
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
+}
+model Requests{
+  id String @id @default(cuid())
+  name String
+  methods REST_METHODS @default(GET)
+  url String
+  params Json?
+  headers Json?
+  body Json?
+  response Json?
+  collectionId String
+  collection Collection @relation(fields: [collectionId],references: [id] ,onDelete:Cascade )
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
