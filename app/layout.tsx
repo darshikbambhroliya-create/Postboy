@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps) {
         "font-sans"
       )}
       suppressHydrationWarning>
-      <body className="min-h-full flex flex-col">
+      <body className="flex h-dvh min-h-0 flex-col overflow-hidden">
         <QueryProvider>
           <ThemeProvider
             attribute="class"
@@ -51,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps) {
             enableSystem
             disableTransitionOnChange>
             <Toaster />
-            {children}
+
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {children}
+            </div>
           </ThemeProvider>
         </QueryProvider>
       </body>

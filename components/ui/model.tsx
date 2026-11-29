@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import {
   Dialog,
@@ -44,17 +46,16 @@ const Model: React.FC<ModalProps> = ({
   size,
   className = "",
 }) => {
-  const handleSubmit = () => {
-    if (onSubmit) {
-      onSubmit();
-    }
-  };
-
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className={`${size} ${className}`}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}>
+      <DialogContent className={`${size ?? "sm:max-w-md"} ${className}`}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
+
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
 
@@ -65,10 +66,12 @@ const Model: React.FC<ModalProps> = ({
             <Button variant="outline" onClick={onClose}>
               {cancelText}
             </Button>
+
             {onSubmit && (
               <Button
-                className="bg-indigo-400 hover:bg-indigo-500 text-white"
-                onClick={handleSubmit}>
+                variant={submitVariant}
+                disabled={false}
+                onClick={onSubmit}>
                 {submitText}
               </Button>
             )}

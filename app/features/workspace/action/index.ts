@@ -4,30 +4,16 @@ import { MEMBER_ROLE } from "@/lib/generated/prisma/enums";
 import currentUser from "../../authentication/actions";
 import { ApiError } from "../../classes/ApiError";
 import { ApiResponse, type ApiResult } from "../../classes/ApiResponse";
-function handleError(error: unknown, fallbackMessage: string) {
-  if (error instanceof ApiError) {
-    return {
-      success: false as const,
-      statusCode: error.statusCode,
-      message: error.message,
-      errors: error.errors,
-    };
-  }
-  console.error(fallbackMessage, error);
-  return {
-    success: false as const,
-    statusCode: 500,
-    message: fallbackMessage,
-    errors: [],
-  };
-}
+import { handleError } from "../../classes/HandleError";
+import { redirect } from "next/navigation";
+
 type InitializedWorkspace = Awaited<ReturnType<typeof prisma.workspace.upsert>>;
 export async function initializeWorkspace(): Promise<
   ApiResult<InitializedWorkspace>
 > {
   const owner = await currentUser();
   if (!owner) {
-    throw ApiError.unauthorized("Please Login First");
+    return redirect("/sign-in");
   }
   try {
     const PersonalWorkspace = await prisma.workspace.upsert({

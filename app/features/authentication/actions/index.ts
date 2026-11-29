@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 export default async function currentUser() {
   try {
@@ -10,7 +11,7 @@ export default async function currentUser() {
       headers: await headers(),
     });
     if (!session?.user.id) {
-      return null;
+      return redirect("/sign-in");
     }
     const user = await prisma.user.findUnique({
       where: {

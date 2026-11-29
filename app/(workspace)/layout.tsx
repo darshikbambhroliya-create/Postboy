@@ -10,42 +10,43 @@ async function HeaderWrapper() {
   //@ts-ignore
   return <HeaderBar userData={user} />;
 }
+
 async function WorkspaceInitializer() {
   const workspace = await initializeWorkspace();
 
   if (!workspace.success) {
     console.error("Workspace initialization failed:");
   }
+
   return null;
 }
+
 const WorkSpaceLayout = async ({ children }: { children: React.ReactNode }) => {
   return (
-    <>
-      <Suspense
-        fallback={
-          <div>
-            <Loading />
-          </div>
-        }>
-        <HeaderWrapper />
-      </Suspense>
-      <Suspense
-        fallback={
-          <div>
-            <Loading />
-          </div>
-        }>
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-zinc-950">
+      {/* Header */}
+      <div className="w-full shrink-0">
+        <Suspense fallback={<Loading />}>
+          <HeaderWrapper />
+        </Suspense>
+      </div>
+
+      {/* Workspace Initialization */}
+      <Suspense fallback={null}>
         <WorkspaceInitializer />
       </Suspense>
-      <main className="max-h-[calc(100vh-4rem)] h-[calc(100vh-4rem)] flex flex-1 overflow-hidden">
-        <div className="flex h-full w-full">
-          <div className="w-12 border-r border-zinc-800 bg-zinc-900">
-            {/* <TabbedLeftPanel /> */}
+
+      {/* Main Workspace */}
+      <main className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="flex h-full min-h-0 w-full">
+          {/* Left Navigation */}
+
+          <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-zinc-950">
+            {children}
           </div>
-          <div className="flex-1 bg-zinc-950">{children}</div>
         </div>
       </main>
-    </>
+    </div>
   );
 };
 
