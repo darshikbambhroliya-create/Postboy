@@ -6,13 +6,11 @@ import {
   type Requests,
 } from "../action/RequestAction";
 
-export function useAddRequestToCollection(
-  collectionId: string,
-  value: Requests
-) {
+export function useAddRequestToCollection(collectionId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => AddRequestToCollection(collectionId, value),
+    mutationFn: async (value: Requests) =>
+      AddRequestToCollection(collectionId, value),
     onSuccess: (response) => {
       if (response.success) {
         queryClient.invalidateQueries({ queryKey: ["requests", collectionId] });
