@@ -62,27 +62,3 @@ export function useDeleteRequest(collectionId: string) {
     },
   });
 }
-export function useEditRequest(collectionId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, value }: { id: string; value: Requests }) =>
-      EditRequest(id, value),
-    onSuccess: (response) => {
-      if (response.success) {
-        queryClient.invalidateQueries({ queryKey: ["requests", collectionId] });
-      }
-    },
-  });
-}
-
-export function useDeleteRequest(collectionId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (requestId: string) => DeleteRequest(requestId),
-    onSuccess: (response) => {
-      if (response.success) {
-        queryClient.invalidateQueries({ queryKey: ["requests", collectionId] });
-      }
-    },
-  });
-}
