@@ -29,6 +29,7 @@ import { useGetAllRequest } from "../../Requests/hooks/useRequest";
 import { EditRequest } from "../../Requests/action/RequestAction";
 import EditRequestComponent from "../../Requests/components/edit-req";
 import DeleteRequestComponent from "../../Requests/components/delete-req";
+import { useRequestPlaygroundStore } from "../../Requests/store/RequestStore";
 
 interface Collection {
   id: string;
@@ -49,9 +50,6 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
   const [isCreateRequest, setIsCreateRequest] = useState(false);
   const [isEditRequest, setIsEditRequest] = useState(false);
   const [isDeleteRequest, setIsDeleteRequest] = useState(false);
-  const [selectedRequest, setSelectedRequest] = useState<
-    (typeof requests)[number] | null
-  >(null);
   const {
     data: requestsResponse,
     isPending,
@@ -61,6 +59,13 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
   const requests =
     requestsResponse?.success === true ? requestsResponse.data : [];
 
+  const [selectedRequest, setSelectedRequest] = useState<
+    (typeof requests)[number] | null
+  >(null);
+
+  const { openRequestTab } = useRequestPlaygroundStore();
+  // Safely extract requests
+  // HTTP method colors
   const methodColors: Record<string, string> = {
     GET: "text-green-400",
     POST: "text-blue-400",
@@ -181,9 +186,7 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
                     <button
                       type="button"
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                      onClick={() => {
-                        console.log("Selected request:", request.id);
-                      }}>
+                      onClick={() => openRequestTab(request)}>
                       <FileJson className="size-3.5 shrink-0 text-zinc-600" />
 
                       <span

@@ -10,6 +10,7 @@ import { Loader } from "lucide-react";
 import { useWorkspaceStore } from "../features/layout/store";
 import { useGetWorkspace } from "../features/workspace/hooks/workspace";
 import TabbedSideBar from "../features/collections/components/TabbedSideBar";
+import RequestPlayground from "../features/Requests/components/RequestPlayground";
 
 const Page = () => {
   const { selectedWorkspace } = useWorkspaceStore();
@@ -36,7 +37,7 @@ const Page = () => {
       className="h-full min-h-0 w-full">
       <ResizablePanel defaultSize="60%" minSize="30%" maxSize="75%">
         <div className="h-full w-full overflow-hidden bg-[#0b1120]">
-          Request Page
+          <RequestPlayground />
         </div>
       </ResizablePanel>
 

@@ -27,14 +27,34 @@ export function useGetAllRequest(collectionId: string) {
   });
 }
 
-export function useSaveRequest(
-  collectionId: string,
-  id: string,
-  value: Requests
-) {
+export function useSaveRequest(collectionId?: string, id?: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => SaveRequestToCollection(id, value),
+    mutationFn: async (value: Requests) => SaveRequestToCollection(id!, value),
+    onSuccess: (response) => {
+      if (response.success) {
+        queryClient.invalidateQueries({ queryKey: ["requests", collectionId] });
+      }
+    },
+  });
+}
+export function useEditRequest(collectionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, value }: { id: string; value: Requests }) =>
+      EditRequest(id, value),
+    onSuccess: (response) => {
+      if (response.success) {
+        queryClient.invalidateQueries({ queryKey: ["requests", collectionId] });
+      }
+    },
+  });
+}
+
+export function useDeleteRequest(collectionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (requestId: string) => DeleteRequest(requestId),
     onSuccess: (response) => {
       if (response.success) {
         queryClient.invalidateQueries({ queryKey: ["requests", collectionId] });
