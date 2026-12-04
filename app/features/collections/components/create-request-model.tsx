@@ -44,31 +44,36 @@ const SaveRequestToCollectionModal = ({
 
   const { selectedWorkspace } = useWorkspaceStore();
 
-  // Fetch collections
+  const [selectedMethod, setSelectedMethod] = useState<REST_METHODS>(
+    requestData.method
+  );
   const {
     data: collectionsResponse,
     isLoading,
     isError,
   } = useCollections(selectedWorkspace?.id!);
 
-  // Safely extract collections from API response
   const collections =
     collectionsResponse?.success === true ? collectionsResponse.data : [];
 
-  // Mutation
   const { mutateAsync, isPending } =
     useAddRequestToCollection(selectedCollectionId);
 
-  // Reset modal state whenever modal opens
   useEffect(() => {
     if (isModelOpen) {
       setRequestName(requestData.name || initialName);
       setSelectedCollectionId(collectionId || "");
       setSearchTerm("");
+      setSelectedMethod(requestData.method);
     }
-  }, [isModelOpen, requestData.name, initialName, collectionId]);
+  }, [
+    isModelOpen,
+    requestData.name,
+    requestData.method,
+    initialName,
+    collectionId,
+  ]);
 
-  // Automatically select first collection
   useEffect(() => {
     if (!isModelOpen) return;
     if (collectionId) return;
@@ -78,7 +83,6 @@ const SaveRequestToCollectionModal = ({
     }
   }, [isModelOpen, collections, collectionId, selectedCollectionId]);
 
-  // HTTP method colors
   const requestColorMap: Record<REST_METHODS, string> = {
     [REST_METHODS.GET]: "text-green-500",
     [REST_METHODS.POST]: "text-indigo-500",
@@ -87,20 +91,16 @@ const SaveRequestToCollectionModal = ({
     [REST_METHODS.PATCH]: "text-orange-500",
   };
 
-  // Filter collections
   const filteredCollections = collections.filter((collection) =>
     collection.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Selected collection
   const selectedCollection = collections.find(
     (collection) => collection.id === selectedCollectionId
   );
 
-  // API error handling
   const hasCollectionError = isError || collectionsResponse?.success === false;
 
-  // Submit request
   const handleSubmit = async () => {
     if (isPending) return;
 
@@ -117,7 +117,7 @@ const SaveRequestToCollectionModal = ({
     try {
       await mutateAsync({
         url: requestData.url.trim(),
-        methods: requestData.method,
+        methods: selectedMethod,
         name: requestName.trim(),
       });
 
@@ -166,10 +166,8 @@ const SaveRequestToCollectionModal = ({
             />
 
             <span
-              className={`shrink-0 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-[10px] font-bold ${
-                requestColorMap[requestData.method]
-              }`}>
-              {requestData.method}
+              className={`shrink-0 rounded-lg border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-[10px] font-bold ${requestColorMap[selectedMethod]}`}>
+              {selectedMethod}
             </span>
           </div>
         </div>
@@ -345,12 +343,18 @@ const SaveRequestToCollectionModal = ({
           </div>
 
           <div className="flex min-w-0 items-center gap-3 rounded-xl border border-zinc-800 bg-[#111113] p-3.5">
-            <span
-              className={`shrink-0 rounded-md bg-zinc-800 px-2 py-1 text-[10px] font-bold ${
-                requestColorMap[requestData.method]
-              }`}>
-              {requestData.method}
-            </span>
+            <select
+              value={selectedMethod}
+              onChange={(e) =>
+                setSelectedMethod(e.target.value as REST_METHODS)
+              }
+              className={`h-9 cursor-pointer rounded-lg border border-zinc-700 bg-zinc-800 px-2 text-xs font-bold outline-none focus:border-indigo-500 ${requestColorMap[selectedMethod]}`}>
+              {Object.values(REST_METHODS).map((method) => (
+                <option key={method} value={method}>
+                  {method}
+                </option>
+              ))}
+            </select>
 
             <span className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-300">
               {requestData.url}

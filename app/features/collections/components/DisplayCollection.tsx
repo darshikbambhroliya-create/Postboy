@@ -26,6 +26,9 @@ import DeleteCollectionModel from "./DeleteCollectionModel";
 import SaveRequestToCollectionModel from "./create-request-model";
 
 import { useGetAllRequest } from "../../Requests/hooks/useRequest";
+import { EditRequest } from "../../Requests/action/RequestAction";
+import EditRequestComponent from "../../Requests/components/edit-req";
+import DeleteRequestComponent from "../../Requests/components/delete-req";
 
 interface Collection {
   id: string;
@@ -44,7 +47,11 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
   const [isEdit, setIsEdit] = useState(false);
   const [isDelete, setIsDelete] = useState(false);
   const [isCreateRequest, setIsCreateRequest] = useState(false);
-
+  const [isEditRequest, setIsEditRequest] = useState(false);
+  const [isDeleteRequest, setIsDeleteRequest] = useState(false);
+  const [selectedRequest, setSelectedRequest] = useState<
+    (typeof requests)[number] | null
+  >(null);
   const {
     data: requestsResponse,
     isPending,
@@ -169,36 +176,82 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
             ) : (
               <div className="space-y-0.5">
                 {requests.map((request) => (
-                  <button
+                  <div
                     key={request.id}
-                    type="button"
-                    className="group/request flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-zinc-800/80"
-                    onClick={() => {
-                      console.log("Selected request:", request.id);
-                    }}>
-                    <FileJson className="size-3.5 shrink-0 text-zinc-600 group-hover/request:text-zinc-400" />
+                    className="group/request flex w-full items-center gap-3 rounded-md px-3 py-2 transition-colors hover:bg-zinc-800/80">
+                    {/* Request Details */}
+                    <button
+                      type="button"
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      onClick={() => {
+                        console.log("Selected request:", request.id);
+                      }}>
+                      <FileJson className="size-3.5 shrink-0 text-zinc-600" />
 
-                    <span
-                      className={`w-12 shrink-0 text-[10px] font-bold ${
-                        methodColors[request.methods] ?? "text-zinc-400"
-                      }`}>
-                      {request.methods}
-                    </span>
+                      <span
+                        className={`w-12 shrink-0 text-[10px] font-bold ${
+                          methodColors[request.methods] ?? "text-zinc-400"
+                        }`}>
+                        {request.methods}
+                      </span>
 
-                    <span className="min-w-0 flex-1 truncate text-xs text-zinc-400 transition-colors group-hover/request:text-zinc-200">
-                      {request.name}
-                    </span>
-                    <button className="bg-blue-400"> edit me</button>
-                    <button className="bg-red-700">delete me</button>
-                  </button>
+                      <span className="min-w-0 flex-1 truncate text-xs text-zinc-400">
+                        {request.name}
+                      </span>
+                    </button>
+
+                    {/* Edit Button */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Edit Request"
+                      className="size-7 text-zinc-500 hover:text-indigo-400"
+                      onClick={() => {
+                        setSelectedRequest(request);
+                        setIsEditRequest(true);
+                      }}>
+                      <Pencil className="size-3.5" />
+                    </Button>
+
+                    {/* Delete Button */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Delete Request"
+                      className="size-7 text-zinc-500 hover:text-red-400"
+                      onClick={() => {
+                        setSelectedRequest(request);
+                        setIsDeleteRequest(true);
+                      }}>
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
                 ))}
               </div>
             )}
           </div>
         </CollapsibleContent>
       </Collapsible>
+      {selectedRequest && (
+        <EditRequestComponent
+          isModelOpen={isEditRequest}
+          SetIsModelOpen={setIsEditRequest}
+          collectionId={collection.id}
+          requestId={selectedRequest.id}
+          initialName={selectedRequest.name}
+          initialUrl={selectedRequest.url}
+          initialMethod={selectedRequest.methods}
+        />
+      )}
+      {selectedRequest && (
+        <DeleteRequestComponent
+          isModelOpen={isDeleteRequest}
+          SetIsModelOpen={setIsDeleteRequest}
+          collectionId={collection.id}
+          requestId={selectedRequest.id}
+        />
+      )}
 
-      {/* Create Request Modal */}
       <SaveRequestToCollectionModel
         isModelOpen={isCreateRequest}
         SetIsModelOpen={setIsCreateRequest}
@@ -218,6 +271,7 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
         isModelOpen={isDelete}
         SetIsModelOpen={setIsDelete}
         collectionId={collection.id}
+        workspaceId={collection.workspaceId}
       />
     </>
   );

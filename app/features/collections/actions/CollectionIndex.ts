@@ -43,14 +43,25 @@ export async function GetCollection(WorkspaceId: string) {
 
 export async function DeleteCollection(CollectionId: string) {
   try {
-    const collection = await prisma.collection.delete({
+    const existingCollection = await prisma.collection.findUnique({
       where: {
         id: CollectionId,
       },
     });
-    return ApiResponse.success("Collection Deleted SuccessFully");
+
+    if (!existingCollection) {
+      return ApiError.notFound("Collection not found");
+    }
+
+    await prisma.collection.delete({
+      where: {
+        id: CollectionId,
+      },
+    });
+
+    return ApiResponse.deleted("Collection deleted successfully");
   } catch (error) {
-    return handleError(error, "Collection Not Delete");
+    return handleError(error, "Failed to delete collection");
   }
 }
 export async function EditCollection(CollectionId: string, name: string) {

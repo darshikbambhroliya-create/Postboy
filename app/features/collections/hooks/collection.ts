@@ -57,6 +57,7 @@ export function useDeleteCollection(collectionId: string, workspaceId: string) {
 
   return useMutation({
     mutationFn: () => DeleteCollection(collectionId),
+
     onSuccess: (response) => {
       if (response.success) {
         queryClient.invalidateQueries({

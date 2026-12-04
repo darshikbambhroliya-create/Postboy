@@ -72,3 +72,33 @@ export async function GetAllReqFromCollection(id: string) {
     return handleError(error, "Failed to fetch requests");
   }
 }
+
+export async function EditRequest(id: string, value: Requests) {
+  try {
+    const req = await prisma.requests.update({
+      where: {
+        id: id,
+      },
+      data: {
+        ...value,
+      },
+    });
+    return ApiResponse.success(req, "Requests updated successfully");
+  } catch (error) {
+    return handleError(error, "Failed to fetch requests");
+  }
+}
+
+export async function DeleteRequest(id: string) {
+  try {
+    await prisma.requests.delete({
+      where: {
+        id,
+      },
+    });
+
+    return ApiResponse.deleted("Request deleted successfully");
+  } catch (error) {
+    return handleError(error, "Failed to delete request");
+  }
+}

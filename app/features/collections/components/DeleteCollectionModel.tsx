@@ -2,30 +2,39 @@
 
 import Model from "@/components/ui/model";
 import { useDeleteCollection } from "../hooks/collection";
-import { handleError } from "../../classes/HandleError";
 import { toast } from "sonner";
 
 interface Props {
   isModelOpen: boolean;
   SetIsModelOpen: (open: boolean) => void;
   collectionId: string;
+  workspaceId: string;
 }
 
 const DeleteCollectionModel = ({
   isModelOpen,
   SetIsModelOpen,
   collectionId,
+  workspaceId,
 }: Props) => {
-  const { mutateAsync, isPending } = useDeleteCollection(collectionId);
+  const { mutateAsync, isPending } = useDeleteCollection(
+    collectionId,
+    workspaceId
+  );
 
   async function handleSubmit() {
     try {
-      await mutateAsync();
+      const response = await mutateAsync();
 
-      toast.success("Collection deleted successfully");
-      SetIsModelOpen(false);
+      if (response.success) {
+        toast.success(response.message || "Collection deleted successfully");
+        SetIsModelOpen(false);
+      } else {
+        toast.error(response.message || "Failed to delete collection");
+      }
     } catch (error) {
-      handleError(error, "Something went wrong");
+      console.error("Delete collection error:", error);
+      toast.error("Something went wrong");
     }
   }
 
