@@ -5,6 +5,8 @@ import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import QueryProvider from "./features/provider/react-query";
+import { HotkeysProviders } from "./features/Requests/components/hotKey";
+
 
 const inter = Inter({
   subsets: ["latin"],
@@ -51,10 +53,11 @@ export default function RootLayout({ children }: LayoutProps) {
             enableSystem
             disableTransitionOnChange>
             <Toaster />
-
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {children}
-            </div>
+            <HotkeysProviders>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                {children}
+              </div>
+            </HotkeysProviders>
           </ThemeProvider>
         </QueryProvider>
       </body>
