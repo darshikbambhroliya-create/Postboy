@@ -58,11 +58,9 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
     isError,
   } = useGetAllRequest(collection.id);
 
-  // Safely extract requests
   const requests =
     requestsResponse?.success === true ? requestsResponse.data : [];
 
-  // HTTP method colors
   const methodColors: Record<string, string> = {
     GET: "text-green-400",
     POST: "text-blue-400",
