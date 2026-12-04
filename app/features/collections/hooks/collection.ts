@@ -7,12 +7,14 @@ import {
   GetCollection,
 } from "../actions/CollectionIndex";
 
-
 export function useCollections(workspaceId: string) {
   return useQuery({
     queryKey: ["collection", workspaceId],
-    queryFn: () => GetCollection(workspaceId),
+    queryFn: async () => {
+      return await GetCollection(workspaceId);
+    },
     enabled: Boolean(workspaceId),
+    staleTime: 30 * 1000,
   });
 }
 
@@ -21,7 +23,6 @@ export function useCreateCollection(workspaceId: string, name: string) {
 
   return useMutation({
     mutationFn: () => CreateCollection(workspaceId, name),
-
     onSuccess: (response) => {
       if (response.success) {
         queryClient.invalidateQueries({
@@ -31,24 +32,27 @@ export function useCreateCollection(workspaceId: string, name: string) {
     },
   });
 }
-export function useUpdateCollection(collectionId: string, name: string) {
+
+export function useUpdateCollection(
+  collectionId: string,
+  name: string,
+  workspaceId: string
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: () => EditCollection(collectionId, name),
-
     onSuccess: (response) => {
       if (response.success) {
         queryClient.invalidateQueries({
-          queryKey: ["collection"],
+          queryKey: ["collection", workspaceId],
         });
       }
     },
   });
 }
 
-// Delete Collection
-export function useDeleteCollection(collectionId: string) {
+export function useDeleteCollection(collectionId: string, workspaceId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -57,7 +61,7 @@ export function useDeleteCollection(collectionId: string) {
     onSuccess: (response) => {
       if (response.success) {
         queryClient.invalidateQueries({
-          queryKey: ["collection"],
+          queryKey: ["collection", workspaceId],
         });
       }
     },

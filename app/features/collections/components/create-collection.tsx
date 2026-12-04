@@ -35,8 +35,8 @@ const CreateCollection = ({
   }
   return (
     <Model
-      title="Add new WorkSpace"
-      description="create new workspace"
+      title="Add new Collection"
+      description="create new collection"
       isOpen={isModelOpen}
       onClose={() => SetIsModelOpen(false)}
       onSubmit={handleSubmit}
