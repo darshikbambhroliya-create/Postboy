@@ -4,13 +4,13 @@ import { create } from "zustand";
 export type RequestTab = {
   id: string;
   title: string;
-  method: string;
+  methods: string;
   url: string;
   body?: string;
   headers?: string;
   parameters?: string;
   unsavedChanges?: boolean;
-  requestId?: string; // 👈 link to DB request
+  requestId?: string;
   collectionId?: string;
   workspaceId?: string;
 };
@@ -18,11 +18,14 @@ export type RequestTab = {
 interface SavedRequest {
   id: string;
   name: string;
-  method: string;
+  methods: string;
   url: string;
   body?: string;
   headers?: string;
   parameters?: string;
+  params?: any;
+  collectionId?: string;
+  workspaceId?: string;
 }
 type PlaygroundState = {
   tabs: RequestTab[];
@@ -32,16 +35,14 @@ type PlaygroundState = {
   setActiveTab: (id: string) => void;
   updateTab: (id: string, data: Partial<RequestTab>) => void;
   markUnsaved: (id: string, value: boolean) => void;
-  openRequestTab: (req: any) => void; // 👈 new
+  openRequestTab: (req: SavedRequest) => void;
   updateTabFromSavedRequest: (
     tabId: string,
     savedRequest: SavedRequest
   ) => void;
-  //   responseViewerData:ResponseData | null;
-  //   setResponseViewerData: (data:ResponseData) => void
 };
-//@ts-ignore
-export const useRequestPlaygroundStore = create<PlaygroundState>(
+
+export const useRequestPlaygroundStore = create<PlaygroundState>()(
   (set, get) => ({
     tabs: [],
     activeTabId: null,
@@ -51,7 +52,7 @@ export const useRequestPlaygroundStore = create<PlaygroundState>(
         const newTab: RequestTab = {
           id: nanoid(),
           title: "New Request",
-          method: "GET",
+          methods: "GET",
           url: "",
           body: "",
           headers: "",
@@ -65,33 +66,35 @@ export const useRequestPlaygroundStore = create<PlaygroundState>(
         };
       }),
 
-    closeTab: (id: string) =>
+    closeTab: (id) =>
       set((state) => {
         const newTabs = state.tabs.filter((tab) => tab.id !== id);
-        const activeTabId =
-          state.activeTabId === id && newTabs.length > 0
-            ? newTabs[0].id ?? null
-            : state.activeTabId;
-        return { tabs: newTabs, activeTabId };
+
+        return {
+          tabs: newTabs,
+          activeTabId:
+            state.activeTabId === id
+              ? newTabs[0]?.id ?? null
+              : state.activeTabId,
+        };
       }),
 
-    setActiveTab: (id: string) => set({ activeTabId: id }),
+    setActiveTab: (id) => set({ activeTabId: id }),
 
     updateTab: (id, data) =>
-      set((state) => {
-        const newTabs = state.tabs.map((tab) =>
+      set((state) => ({
+        tabs: state.tabs.map((tab) =>
           tab.id === id ? { ...tab, ...data, unsavedChanges: true } : tab
-        );
-        return { tabs: newTabs };
-      }),
+        ),
+      })),
 
     markUnsaved: (id, value) =>
-      set((state) => {
-        const newTabs = state.tabs.map((tab) =>
+      set((state) => ({
+        tabs: state.tabs.map((tab) =>
           tab.id === id ? { ...tab, unsavedChanges: value } : tab
-        );
-        return { tabs: newTabs };
-      }),
+        ),
+      })),
+
     openRequestTab: (req) => {
       const existingTab = get().tabs.find((tab) => tab.requestId === req.id);
 
@@ -100,12 +103,15 @@ export const useRequestPlaygroundStore = create<PlaygroundState>(
         return;
       }
 
-      const newTab = {
+      const newTab: RequestTab = {
         id: nanoid(),
         requestId: req.id,
         title: req.name,
-        method: req.methods,
+        methods: req.methods,
         url: req.url,
+        body: req.body ?? "",
+        headers: req.headers ?? "",
+        parameters: req.params ? JSON.stringify(req.params) : "",
         collectionId: req.collectionId,
         workspaceId: req.workspaceId,
         unsavedChanges: false,
@@ -117,22 +123,28 @@ export const useRequestPlaygroundStore = create<PlaygroundState>(
       }));
     },
     updateTabFromSavedRequest: (tabId, savedRequest) =>
-      set((state) => {
-        const newTabs = state.tabs.map((tab) =>
+      set((state) => ({
+        tabs: state.tabs.map((tab) =>
           tab.id === tabId
             ? {
                 ...tab,
+                requestId: savedRequest.id,
                 title: savedRequest.name,
-                method: savedRequest.method,
+                method: savedRequest.methods,
                 url: savedRequest.url,
-                body: savedRequest.body,
-                headers: savedRequest.headers,
-                parameters: savedRequest.parameters,
+                body: savedRequest.body ?? "",
+                headers: savedRequest.headers ?? "",
+                parameters: savedRequest.params
+                  ? JSON.stringify(savedRequest.params)
+                  : "",
+                collectionId:
+                  savedRequest.collectionId ?? tab.collectionId,
+                workspaceId:
+                  savedRequest.workspaceId ?? tab.workspaceId,
                 unsavedChanges: false,
               }
             : tab
-        );
-        return { tabs: newTabs };
-      }),
+        ),
+      })),
   })
 );

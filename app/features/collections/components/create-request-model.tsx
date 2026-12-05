@@ -31,7 +31,7 @@ const SaveRequestToCollectionModal = ({
   requestData = {
     name: "Untitled",
     url: "https://echo.hoppscotch.io",
-    method: REST_METHODS.GET,
+    method: REST_METHODS.GET as REST_METHODS,
   },
   initialName = "Untitled",
   collectionId,

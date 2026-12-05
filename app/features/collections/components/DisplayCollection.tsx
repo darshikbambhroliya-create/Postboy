@@ -186,7 +186,14 @@ const CollectionItem = ({ collection }: { collection: Collection }) => {
                     <button
                       type="button"
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                      onClick={() => openRequestTab(request)}>
+                      onClick={() =>
+                        //@ts-ignore
+                        openRequestTab({
+                          ...request,
+                          collectionId: collection.id,
+                          workspaceId: collection.workspaceId,
+                        })
+                      }>
                       <FileJson className="size-3.5 shrink-0 text-zinc-600" />
 
                       <span

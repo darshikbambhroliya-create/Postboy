@@ -19,14 +19,12 @@ const TabBar = () => {
     DELETE: "text-red-500",
   };
 
-  // Open rename modal
   const handleRename = (tabId: string, currentTitle: string) => {
     setSelectedTabId(tabId);
     setRenameValue(currentTitle);
     setRenameModal(true);
   };
 
-  // Save renamed tab
   const handleSaveRename = () => {
     if (!selectedTabId || !renameValue.trim()) return;
 
@@ -34,12 +32,9 @@ const TabBar = () => {
       title: renameValue.trim(),
     });
 
-    setRenameModal(false);
-    setSelectedTabId(null);
-    setRenameValue("");
+    handleCloseModal();
   };
 
-  // Close rename modal
   const handleCloseModal = () => {
     setRenameModal(false);
     setSelectedTabId(null);
@@ -54,16 +49,16 @@ const TabBar = () => {
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             onDoubleClick={() => handleRename(tab.id, tab.title)}
-            className={`group flex min-w-35 max-w-55] cursor-pointer items-center gap-2 border-b-2 px-3 py-3 text-sm transition ${
+            className={`group flex min-w-35 max-w-55 cursor-pointer items-center gap-2 border-b-2 px-3 py-3 text-sm transition ${
               activeTabId === tab.id
                 ? "border-blue-500 bg-white/5 text-white"
                 : "border-transparent text-gray-400 hover:bg-white/5 hover:text-white"
             }`}>
             <span
               className={`shrink-0 text-xs font-bold ${
-                requestColorMap[tab.method] || "text-gray-400"
+                requestColorMap[tab.methods] || "text-gray-400"
               }`}>
-              {tab.method}
+              {tab.methods}
             </span>
 
             <span className="min-w-0 flex-1 truncate">
@@ -72,16 +67,6 @@ const TabBar = () => {
                 <span className="ml-1 text-red-500">●</span>
               )}
             </span>
-
-            {/* <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleRename(tab.id, tab.title);
-              }}
-              className="hidden text-gray-400 hover:text-white group-hover:block"
-              title="Rename tab">
-              ✎
-            </button> */}
 
             <button
               onClick={(e) => {
@@ -104,8 +89,12 @@ const TabBar = () => {
       </div>
 
       {renameModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-sm rounded-lg border border-white/10 bg-[#1f2937] p-5 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+          onClick={handleCloseModal}>
+          <div
+            className="w-full max-w-sm rounded-lg border border-white/10 bg-[#1f2937] p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}>
             <h2 className="mb-4 text-lg font-semibold text-white">
               Rename Request
             </h2>

@@ -1,76 +1,138 @@
 "use client";
 
-import React, { useState } from "react";
-import { useRequestPlaygroundStore } from "../store/RequestStore";
+import { useState } from "react";
 import { useSaveRequest } from "../hooks/useRequest";
-import { Unplug } from "lucide-react";
-import TabBar from "./TabBar";
-import RequestEditor from "./RequestEditor";
+import { useRequestPlaygroundStore } from "../store/RequestStore";
+import { REST_METHODS } from "@/lib/generated/prisma/enums";
 import { useHotkeys } from "react-hotkeys-hook";
 import { toast } from "sonner";
+import { Unplug } from "lucide-react";
+import TabbedSideBar from "../../collections/components/TabbedSideBar";
+import RequestEditor from "./RequestEditor";
+import SaveRequestToCollectionModal from "../../collections/components/create-request-model";
+import TabBar from "./TabBar";
 
-const RequestPlayground = () => {
+export default function PlaygroundPage() {
   const { tabs, activeTabId, addTab } = useRequestPlaygroundStore();
 
-  const ActiveTab = tabs.find((tab) => tab.id === activeTabId);
-
+  const activeTab = tabs.find((t) => t.id === activeTabId);
   const { mutateAsync, isPending } = useSaveRequest(
-    ActiveTab?.collectionId,
-    ActiveTab?.requestId
+    activeTab?.collectionId,
+    activeTab?.requestId
   );
+  const [showSaveModal, setShowSaveModal] = useState(false);
 
-  const [showSaveModal, setShowModal] = useState(false);
+  const getCurrentRequestData = () => {
+    if (!activeTab) {
+      return {
+        name: "Untitled Request",
+        method: REST_METHODS.GET as REST_METHODS,
+        url: "https://echo.hoppscotch.io",
+      };
+    }
 
-  // Create new request shortcut
+    return {
+      name: activeTab.title || "Untitled Request",
+      method: (activeTab.methods as REST_METHODS) || REST_METHODS.GET,
+      url: activeTab.url || "https://echo.hoppscotch.io",
+    };
+  };
+
   useHotkeys(
-    "ctrl+g,meta+shift+g",
-    (e) => {
+    "ctrl+s, meta+s",
+    async (e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      addTab();
-      toast.success("New request tab created");
+      if (!activeTab) {
+        toast.error("No active request to save");
+        return;
+      }
+
+      if (activeTab.collectionId && activeTab.requestId) {
+        try {
+          const response = await mutateAsync({
+            url: activeTab.url || "https://echo.hoppscotch.io",
+            methods: activeTab.methods as REST_METHODS,
+            name: activeTab.title || "Untitled Request",
+            body: activeTab.body,
+            headers: activeTab.headers,
+            params: activeTab.parameters,
+          });
+
+          if (response.success) {
+            toast.success("Request updated");
+          } else {
+            toast.error(response.message || "Failed to update request");
+          }
+        } catch (error) {
+          console.error("Failed to update request:", error);
+          toast.error("Failed to update request");
+        }
+      } else {
+        setShowSaveModal(true);
+      }
     },
     {
       preventDefault: true,
       enableOnFormTags: true,
-    }
+    },
+    [activeTab, mutateAsync]
   );
+
+  useHotkeys(
+    "ctrl+g, meta+shift+n",
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      addTab();
+      toast.success("New request created");
+    },
+    {
+      preventDefault: true,
+      enableOnFormTags: true,
+    },
+    []
+  );
+
+  if (!activeTab) {
+    return (
+      <div className="flex space-y-4 flex-col h-full items-center justify-center">
+        <div className="flex flex-col justify-center items-center h-40 w-40 border rounded-full bg-zinc-900">
+          <Unplug size={80} className="text-indigo-400" />
+        </div>
+
+        <div className="bg-zinc-900 p-4 rounded-lg space-y-2">
+          <div className="flex justify-between items-center gap-8">
+            <kbd className="px-2 py-1 bg-zinc-800 text-indigo-400 text-sm rounded border">
+              Ctrl+Shift+N
+            </kbd>
+            <span className="text-zinc-400 font-semibold">New Request</span>
+          </div>
+          <div className="flex justify-between items-center gap-8">
+            <kbd className="px-2 py-1 bg-zinc-800 text-indigo-400 text-sm rounded border">
+              Ctrl+S
+            </kbd>
+            <span className="text-zinc-400 font-semibold">Save Request</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Request Tabs */}
+    <div className="flex flex-col h-full">
       <TabBar />
-
-      {!ActiveTab ? (
-        <div className="flex flex-1 flex-col items-center justify-center space-y-4">
-          <div className="flex h-40 w-40 items-center justify-center rounded-full border bg-zinc-900">
-            <Unplug size={80} className="text-indigo-400" />
-          </div>
-
-          <div className="space-y-2 rounded-lg bg-zinc-900 p-4">
-            <div className="flex items-center justify-between gap-8">
-              <kbd className="rounded border bg-zinc-800 px-2 py-1 text-sm text-indigo-400">
-                Ctrl + G
-              </kbd>
-              <span className="font-semibold text-zinc-400">New Request</span>
-            </div>
-
-            <div className="flex items-center justify-between gap-8">
-              <kbd className="rounded border bg-zinc-800 px-2 py-1 text-sm text-indigo-400">
-                Ctrl + S
-              </kbd>
-              <span className="font-semibold text-zinc-400">Save Request</span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex-1 overflow-auto">
-          <RequestEditor />
-        </div>
-      )}
+      <div className="flex-1 overflow-auto">
+        <RequestEditor />
+      </div>
+      {/* Save Request Modal */}
+      <SaveRequestToCollectionModal
+        isModelOpen={showSaveModal}
+        SetIsModelOpen={setShowSaveModal}
+        requestData={getCurrentRequestData()}
+        initialName={getCurrentRequestData().name}
+      />
     </div>
   );
-};
-
-export default RequestPlayground;
+}

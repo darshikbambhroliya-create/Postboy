@@ -15,21 +15,6 @@ const searchItems = [
 export default function SearchBar() {
   const [isOpen, setOpen] = useState(false);
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen((previous) => !previous);
-      }
-    };
-
-    document.addEventListener("keydown", down);
-
-    return () => {
-      document.removeEventListener("keydown", down);
-    };
-  }, []);
-
   const handleSelect = (value: string | null) => {
     if (!value) return;
 
