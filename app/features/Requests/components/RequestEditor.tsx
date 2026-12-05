@@ -12,11 +12,11 @@ export default function RequestEditor() {
   if (!activeTab) return null;
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-start px-4 py-4">
+    <div className="flex flex-col items-center justify-start py-4 px-4">
       <RequestBar tab={activeTab} updateTab={updateTab} />
 
-      <div className="mt-4 flex w-full flex-1 flex-col">
-        <RequestEditorArea />
+      <div className="flex flex-1 flex-col w-full justify-start mt-4 items-center ">
+        <RequestEditorArea tab={activeTab} updateTab={updateTab} />
       </div>
     </div>
   );

@@ -32,12 +32,12 @@ const RequestBar = ({ tab, updateTab }: Props) => {
     <div className="flex w-full items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-2 shadow-sm">
       {/* HTTP Method */}
       <Select
-        value={tab.method}
+        value={tab.methods}
         //@ts-ignore
         onValueChange={(value) => updateTab(tab.id, { method: value })}>
         <SelectTrigger
           className={`h-10 w-[110px] border-0 bg-zinc-900 font-bold shadow-none focus:ring-1 focus:ring-indigo-500 ${
-            requestColorMap[tab.method] || "text-zinc-300"
+            requestColorMap[tab.methods] || "text-zinc-300"
           }`}>
           <SelectValue placeholder="Method" />
         </SelectTrigger>
